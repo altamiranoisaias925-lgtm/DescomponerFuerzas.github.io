@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descomposición de Fuerzas y Equilibrio</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' style='stop-color:%234facfe;stop-opacity:1' /><stop offset='100%25' style='stop-color:%2300f2fe;stop-opacity:1' /></linearGradient></defs><circle cx='50' cy='50' r='45' fill='url(%23grad)' stroke='white' stroke-width='3'/><path d='M30 50 L70 50 M50 30 L50 70' stroke='white' stroke-width='2'/><path d='M50 50 L65 35' stroke='%23ff6b6b' stroke-width='3' marker-end='url(%23arrowhead)'/><defs><marker id='arrowhead' markerWidth='10' markerHeight='7' refX='9' refY='3.5' orient='auto'><polygon points='0 0, 10 3.5, 0 7' fill='%23ff6b6b'/></marker></defs></svg>" type="image/svg+xml">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .calculator-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .calculator-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .unit {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .results {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .warnings {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .warnings h4 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .warning-item {
+            background: #ffeaa7;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #fdcb6e;
+            font-size: 0.9rem;
+        }
+        
+        .warning-item.error {
+            background: #fab1a0;
+            border-left-color: #e17055;
+            color: #2d3436;
+        }
+        
+        .warning-item.info {
+            background: #74b9ff;
+            border-left-color: #0984e3;
+            color: white;
+        }
+        
+        .warning-item.success {
+            background: #00b894;
+            border-left-color: #00a085;
+            color: white;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #155724;
+        }
+        
+        .canvas-container {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        #forceCanvas {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            max-width: 100%;
+        }
+        
+        .equilibrium-section {
+            grid-column: 1 / -1;
+            background: #fff3cd;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+        }
+        
+        .equilibrium-section h2 {
+            color: #856404;
+            margin-bottom: 20px;
+        }
+        
+        .equilibrium-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .theory-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .theory-box h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .theory-box p {
+            line-height: 1.6;
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        
+        .formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            text-align: center;
+            margin: 15px 0;
+            border: 1px solid #dee2e6;
+        }
+        
+        .equilibrium-calculator {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .force-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .force-input input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .equilibrium-result {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .not-equilibrium {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .equilibrium-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Descomposición de Fuerzas</h1>
+            <p>Analiza fuerzas en componentes X y Y, y aprende sobre equilibrio</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="calculator-section">
+                <h2>📊 Calculadora Inteligente de Fuerzas</h2>
+                <p style="color: #6c757d; margin-bottom: 20px; font-size: 0.9rem;">
+                    💡 Ingresa cualquier combinación de valores conocidos. Los valores faltantes se calcularán automáticamente.
+                </p>
+                
+                <div class="input-group">
+                    <label>Magnitud de la Fuerza:</label>
+                    <div class="input-row">
+                        <input type="number" id="magnitude" placeholder="Automático" step="0.1" onblur="autoCalculate()">
+                        <span class="unit">N (Newtons)</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Ángulo con respecto al eje X:</label>
+                    <div class="input-row">
+                        <input type="number" id="angle" placeholder="Automático" step="0.1" onblur="autoCalculate()">
+                        <span class="unit">° (grados)</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Componente X (Fx):</label>
+                    <div class="input-row">
+                        <input type="number" id="componentX" placeholder="Automático" step="0.1" onblur="autoCalculate()">
+                        <span class="unit">N (Newtons)</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Componente Y (Fy):</label>
+                    <div class="input-row">
+                        <input type="number" id="componentY" placeholder="Automático" step="0.1" onblur="autoCalculate()">
+                        <span class="unit">N (Newtons)</span>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="autoCalculate()">🧮 Calcular Valores Faltantes</button>
+                <button class="btn" onclick="clearAll()" style="background: #dc3545; margin-top: 10px;">🗑️ Limpiar Todo</button>
+                
+                <div id="warnings" class="warnings" style="display: none;">
+                    <h4>⚠️ Advertencias y Validaciones:</h4>
+                    <div id="warningsList"></div>
+                </div>
+                
+                <div id="results" class="results" style="display: none;">
+                    <div class="result-item">
+                        <span>Componente X (Fx):</span>
+                        <span class="result-value" id="fx">0 N</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Componente Y (Fy):</span>
+                        <span class="result-value" id="fy">0 N</span>
+                    </div>
+                    <div class="result-item">
+                        <span>Magnitud resultante:</span>
+                        <span class="result-value" id="resultant">0 N</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <h3>📈 Diagrama de Fuerzas</h3>
+                <canvas id="forceCanvas" width="400" height="300"></canvas>
+                <p style="margin-top: 10px; color: #6c757d; font-size: 0.9rem;">
+                    🔵 Vector original | 🔴 Componente X | 🟢 Componente Y
+                </p>
+            </div>
+        </div>
+        
+        <!-- Sección del Procedimiento -->
+        <div class="equilibrium-section">
+            <h2>📚 Método de Descomposición de Vectores - Procedimiento Completo</h2>
+            
+            <div class="equilibrium-content">
+                <div class="theory-box">
+                    <h3>🔍 Paso 1: Identificar el Vector</h3>
+                    <p><strong>Datos necesarios:</strong></p>
+                    <p>• <strong>Magnitud (F):</strong> La intensidad de la fuerza en Newtons</p>
+                    <p>• <strong>Dirección (θ):</strong> El ángulo con respecto al eje X positivo</p>
+                    
+                    <div class="formula">
+                        Vector F = (Magnitud, Ángulo)
+                    </div>
+                    
+                    <h3>📐 Paso 2: Aplicar las Fórmulas Trigonométricas</h3>
+                    <p><strong>Componente Horizontal (Fx):</strong></p>
+                    <div class="formula">
+                        Fx = F × cos(θ)
+                    </div>
+                    
+                    <p><strong>Componente Vertical (Fy):</strong></p>
+                    <div class="formula">
+                        Fy = F × sen(θ)
+                    </div>
+                    
+                    <h3>🧮 Paso 3: Calcular Valores Numéricos</h3>
+                    <p>1. Convertir el ángulo a radianes si es necesario</p>
+                    <p>2. Aplicar las funciones trigonométricas</p>
+                    <p>3. Multiplicar por la magnitud</p>
+                    <p>4. Considerar los signos según el cuadrante</p>
+                </div>
+                
+                <div class="theory-box">
+                    <h3>📊 Ejemplo Paso a Paso</h3>
+                    <p><strong>Problema:</strong> Descomponer una fuerza de 50 N a 37°</p>
+                    
+                    <p><strong>Paso 1 - Identificar:</strong></p>
+                    <p>• F = 50 N</p>
+                    <p>• θ = 37°</p>
+                    
+                    <p><strong>Paso 2 - Aplicar fórmulas:</strong></p>
+                    <div class="formula">
+                        Fx = 50 × cos(37°)<br>
+                        Fy = 50 × sen(37°)
+                    </div>
+                    
+                    <p><strong>Paso 3 - Calcular:</strong></p>
+                    <p>• cos(37°) ≈ 0.7986</p>
+                    <p>• sen(37°) ≈ 0.6018</p>
+                    <p>• Fx = 50 × 0.7986 = <strong>39.93 N</strong></p>
+                    <p>• Fy = 50 × 0.6018 = <strong>30.09 N</strong></p>
+                    
+                    <p><strong>Verificación:</strong></p>
+                    <div class="formula">
+                        F = √(Fx² + Fy²)<br>
+                        F = √(39.93² + 30.09²) = 50 N ✓
+                    </div>
+                </div>
+            </div>
+            
+            <div class="theory-box" style="grid-column: 1 / -1; margin-top: 20px;">
+                <h3>🎯 Signos de las Componentes por Cuadrante</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                    <div style="background: #e8f5e8; padding: 15px; border-radius: 8px;">
+                        <h4>1er Cuadrante (0° - 90°)</h4>
+                        <p>• Fx > 0 (positiva)</p>
+                        <p>• Fy > 0 (positiva)</p>
+                        <p><strong>Ejemplo:</strong> 45° → Fx > 0, Fy > 0</p>
+                    </div>
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 8px;">
+                        <h4>2do Cuadrante (90° - 180°)</h4>
+                        <p>• Fx < 0 (negativa)</p>
+                        <p>• Fy > 0 (positiva)</p>
+                        <p><strong>Ejemplo:</strong> 135° → Fx < 0, Fy > 0</p>
+                    </div>
+                    <div style="background: #f8d7da; padding: 15px; border-radius: 8px;">
+                        <h4>3er Cuadrante (180° - 270°)</h4>
+                        <p>• Fx < 0 (negativa)</p>
+                        <p>• Fy < 0 (negativa)</p>
+                        <p><strong>Ejemplo:</strong> 225° → Fx < 0, Fy < 0</p>
+                    </div>
+                    <div style="background: #d1ecf1; padding: 15px; border-radius: 8px;">
+                        <h4>4to Cuadrante (270° - 360°)</h4>
+                        <p>• Fx > 0 (positiva)</p>
+                        <p>• Fy < 0 (negativa)</p>
+                        <p><strong>Ejemplo:</strong> 315° → Fx > 0, Fy < 0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="equilibrium-section">
+            <h2>⚖️ Equilibrio de Fuerzas - Teoría y Práctica</h2>
+            
+            <div class="equilibrium-content">
+                <div class="theory-box">
+                    <h3>🎯 ¿Qué es el Equilibrio?</h3>
+                    <p>Un objeto está en <strong>equilibrio</strong> cuando la suma vectorial de todas las fuerzas que actúan sobre él es igual a cero.</p>
+                    
+                    <div class="formula">
+                        ΣFx = 0 y ΣFy = 0
+                    </div>
+                    
+                    <p><strong>Condiciones para el equilibrio:</strong></p>
+                    <p>• <strong>Equilibrio en X:</strong> La suma de todas las componentes horizontales debe ser cero</p>
+                    <p>• <strong>Equilibrio en Y:</strong> La suma de todas las componentes verticales debe ser cero</p>
+                    
+                    <h3>🔧 ¿Cómo lograr el equilibrio?</h3>
+                    <p>Si un sistema NO está en equilibrio, puedes:</p>
+                    <p>• <strong>Agregar una fuerza equilibrante:</strong> Una fuerza igual y opuesta a la resultante</p>
+                    <p>• <strong>Modificar fuerzas existentes:</strong> Cambiar magnitudes o direcciones</p>
+                    <p>• <strong>Redistribuir fuerzas:</strong> Ajustar ángulos para balancear componentes</p>
+                </div>
+                
+                <div class="equilibrium-calculator">
+                    <h3>🧪 Calculadora de Equilibrio</h3>
+                    <p>Ingresa hasta 3 fuerzas y verifica si están en equilibrio:</p>
+                    
+                    <div class="force-input">
+                        <label>Fuerza 1:</label>
+                        <input type="number" id="f1mag" placeholder="Magnitud" step="0.1">
+                        <input type="number" id="f1ang" placeholder="Ángulo (°)" step="0.1">
+                    </div>
+                    
+                    <div class="force-input">
+                        <label>Fuerza 2:</label>
+                        <input type="number" id="f2mag" placeholder="Magnitud" step="0.1">
+                        <input type="number" id="f2ang" placeholder="Ángulo (°)" step="0.1">
+                    </div>
+                    
+                    <div class="force-input">
+                        <label>Fuerza 3:</label>
+                        <input type="number" id="f3mag" placeholder="Magnitud" step="0.1">
+                        <input type="number" id="f3ang" placeholder="Ángulo (°)" step="0.1">
+                    </div>
+                    
+                    <button class="btn" onclick="checkEquilibrium()">⚖️ Verificar Equilibrio</button>
+                    
+                    <div id="equilibriumResult" class="equilibrium-result" style="display: none;">
+                        <h4>Resultados del Análisis:</h4>
+                        <div id="equilibriumText"></div>
+                        <div id="equilibriumForce" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isCalculating = false; // Prevenir bucles infinitos
+        
+        function validateInputs(magnitude, angle, fx, fy) {
+            const warnings = [];
+            
+            // Validar magnitud
+            if (!isNaN(magnitude)) {
+                if (magnitude < 0) {
+                    warnings.push({
+                        type: 'error',
+                        message: '❌ La magnitud no puede ser negativa. Las fuerzas siempre tienen magnitud positiva.'
+                    });
+                } else if (magnitude === 0) {
+                    warnings.push({
+                        type: 'info',
+                        message: '💡 Una magnitud de 0 significa que no hay fuerza aplicada.'
+                    });
+                } else if (magnitude > 10000) {
+                    warnings.push({
+                        type: 'error',
+                        message: '⚠️ Magnitud muy grande (>10,000 N). Verifica si es correcta.'
+                    });
+                }
+            }
+            
+            // Validar ángulo
+            if (!isNaN(angle)) {
+                if (angle < -360 || angle > 360) {
+                    warnings.push({
+                        type: 'error',
+                        message: '❌ El ángulo debe estar entre -360° y 360°.'
+                    });
+                } else if (angle < 0) {
+                    warnings.push({
+                        type: 'info',
+                        message: `💡 Ángulo negativo (${angle}°) = ${angle + 360}° en sentido positivo.`
+                    });
+                } else if (angle > 180) {
+                    warnings.push({
+                        type: 'info',
+                        message: `💡 Ángulo ${angle}° está en el 3er o 4to cuadrante.`
+                    });
+                }
+                
+                // Advertencias sobre cuadrantes
+                if (angle >= 0 && angle <= 90) {
+                    warnings.push({
+                        type: 'success',
+                        message: '✅ 1er cuadrante: Fx > 0, Fy > 0'
+                    });
+                } else if (angle > 90 && angle <= 180) {
+                    warnings.push({
+                        type: 'info',
+                        message: '📍 2do cuadrante: Fx < 0, Fy > 0'
+                    });
+                } else if (angle > 180 && angle <= 270) {
+                    warnings.push({
+                        type: 'info',
+                        message: '📍 3er cuadrante: Fx < 0, Fy < 0'
+                    });
+                } else if (angle > 270 && angle < 360) {
+                    warnings.push({
+                        type: 'info',
+                        message: '📍 4to cuadrante: Fx > 0, Fy < 0'
+                    });
+                }
+            }
+            
+            // Validar componentes
+            if (!isNaN(fx) && !isNaN(fy)) {
+                const calculatedMag = Math.sqrt(fx * fx + fy * fy);
+                if (!isNaN(magnitude) && Math.abs(calculatedMag - magnitude) > 0.1) {
+                    warnings.push({
+                        type: 'error',
+                        message: `❌ Inconsistencia: La magnitud calculada (${calculatedMag.toFixed(2)}) no coincide con la ingresada (${magnitude}).`
+                    });
+                }
+            }
+            
+            // Validar coherencia magnitud-componente
+            if (!isNaN(magnitude) && !isNaN(fx)) {
+                if (Math.abs(fx) > magnitude) {
+                    warnings.push({
+                        type: 'error',
+                        message: '❌ La componente X no puede ser mayor que la magnitud total.'
+                    });
+                }
+            }
+            
+            if (!isNaN(magnitude) && !isNaN(fy)) {
+                if (Math.abs(fy) > magnitude) {
+                    warnings.push({
+                        type: 'error',
+                        message: '❌ La componente Y no puede ser mayor que la magnitud total.'
+                    });
+                }
+            }
+            
+            // Validar datos suficientes
+            const validInputs = [magnitude, angle, fx, fy].filter(val => !isNaN(val)).length;
+            if (validInputs < 2) {
+                warnings.push({
+                    type: 'error',
+                    message: '❌ Necesitas ingresar al menos 2 valores para calcular los demás.'
+                });
+            } else if (validInputs >= 2) {
+                warnings.push({
+                    type: 'success',
+                    message: '✅ Datos suficientes para realizar los cálculos.'
+                });
+            }
+            
+            // Consejos útiles
+            if (warnings.length === 0 || warnings.every(w => w.type === 'success' || w.type === 'info')) {
+                warnings.push({
+                    type: 'info',
+                    message: '💡 Consejo: Usa ángulos de 0° a 360° donde 0° = eje X positivo, 90° = eje Y positivo.'
+                });
+            }
+            
+            return warnings;
+        }
+        
+        function displayWarnings(warnings) {
+            const warningsDiv = document.getElementById('warnings');
+            const warningsList = document.getElementById('warningsList');
+            
+            if (warnings.length > 0) {
+                warningsList.innerHTML = warnings.map(warning => 
+                    `<div class="warning-item ${warning.type}">${warning.message}</div>`
+                ).join('');
+                warningsDiv.style.display = 'block';
+            } else {
+                warningsDiv.style.display = 'none';
+            }
+        }
+        
+        function autoCalculate() {
+            if (isCalculating) return;
+            isCalculating = true;
+            
+            const magnitude = parseFloat(document.getElementById('magnitude').value);
+            const angle = parseFloat(document.getElementById('angle').value);
+            const fx = parseFloat(document.getElementById('componentX').value);
+            const fy = parseFloat(document.getElementById('componentY').value);
+            
+            // Validar entradas y mostrar advertencias
+            const warnings = validateInputs(magnitude, angle, fx, fy);
+            displayWarnings(warnings);
+            
+            // Si hay errores críticos, no continuar con el cálculo
+            if (warnings.some(w => w.type === 'error')) {
+                isCalculating = false;
+                return;
+            }
+            
+            let calculatedValues = {};
+            
+            // Caso 1: Tenemos magnitud y ángulo
+            if (!isNaN(magnitude) && !isNaN(angle)) {
+                const angleRad = angle * Math.PI / 180;
+                calculatedValues.fx = magnitude * Math.cos(angleRad);
+                calculatedValues.fy = magnitude * Math.sin(angleRad);
+            }
+            // Caso 2: Tenemos Fx y Fy
+            else if (!isNaN(fx) && !isNaN(fy)) {
+                calculatedValues.magnitude = Math.sqrt(fx * fx + fy * fy);
+                calculatedValues.angle = Math.atan2(fy, fx) * 180 / Math.PI;
+            }
+            // Caso 3: Tenemos magnitud y Fx
+            else if (!isNaN(magnitude) && !isNaN(fx)) {
+                if (Math.abs(fx) <= magnitude) {
+                    calculatedValues.fy = Math.sqrt(magnitude * magnitude - fx * fx);
+                    calculatedValues.angle = Math.atan2(calculatedValues.fy, fx) * 180 / Math.PI;
+                }
+            }
+            // Caso 4: Tenemos magnitud y Fy
+            else if (!isNaN(magnitude) && !isNaN(fy)) {
+                if (Math.abs(fy) <= magnitude) {
+                    calculatedValues.fx = Math.sqrt(magnitude * magnitude - fy * fy);
+                    calculatedValues.angle = Math.atan2(fy, calculatedValues.fx) * 180 / Math.PI;
+                }
+            }
+            // Caso 5: Tenemos ángulo y Fx
+            else if (!isNaN(angle) && !isNaN(fx)) {
+                const angleRad = angle * Math.PI / 180;
+                if (Math.cos(angleRad) !== 0) {
+                    calculatedValues.magnitude = Math.abs(fx / Math.cos(angleRad));
+                    calculatedValues.fy = calculatedValues.magnitude * Math.sin(angleRad);
+                }
+            }
+            // Caso 6: Tenemos ángulo y Fy
+            else if (!isNaN(angle) && !isNaN(fy)) {
+                const angleRad = angle * Math.PI / 180;
+                if (Math.sin(angleRad) !== 0) {
+                    calculatedValues.magnitude = Math.abs(fy / Math.sin(angleRad));
+                    calculatedValues.fx = calculatedValues.magnitude * Math.cos(angleRad);
+                }
+            }
+            
+            // Actualizar campos calculados
+            if (calculatedValues.magnitude !== undefined && isNaN(magnitude)) {
+                document.getElementById('magnitude').value = calculatedValues.magnitude.toFixed(2);
+            }
+            if (calculatedValues.angle !== undefined && isNaN(angle)) {
+                document.getElementById('angle').value = calculatedValues.angle.toFixed(2);
+            }
+            if (calculatedValues.fx !== undefined && isNaN(fx)) {
+                document.getElementById('componentX').value = calculatedValues.fx.toFixed(2);
+            }
+            if (calculatedValues.fy !== undefined && isNaN(fy)) {
+                document.getElementById('componentY').value = calculatedValues.fy.toFixed(2);
+            }
+            
+            // Mostrar resultados si tenemos valores completos
+            updateResults();
+            
+            isCalculating = false;
+        }
+        
+        function updateResults() {
+            const magnitude = parseFloat(document.getElementById('magnitude').value);
+            const angle = parseFloat(document.getElementById('angle').value);
+            const fx = parseFloat(document.getElementById('componentX').value);
+            const fy = parseFloat(document.getElementById('componentY').value);
+            
+            if (!isNaN(magnitude) && !isNaN(angle) && !isNaN(fx) && !isNaN(fy)) {
+                // Mostrar resultados
+                document.getElementById('fx').textContent = fx.toFixed(2) + ' N';
+                document.getElementById('fy').textContent = fy.toFixed(2) + ' N';
+                document.getElementById('resultant').textContent = magnitude.toFixed(2) + ' N';
+                document.getElementById('results').style.display = 'block';
+                
+                // Dibujar diagrama
+                drawForceVector(magnitude, angle, fx, fy);
+            }
+        }
+        
+        function clearAll() {
+            document.getElementById('magnitude').value = '';
+            document.getElementById('angle').value = '';
+            document.getElementById('componentX').value = '';
+            document.getElementById('componentY').value = '';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('warnings').style.display = 'none';
+            
+            // Limpiar canvas
+            const canvas = document.getElementById('forceCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        function drawForceVector(magnitude, angle, fx, fy) {
+            const canvas = document.getElementById('forceCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Configurar origen en el centro
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // Escala para visualización
+            const scale = Math.min(100 / magnitude, 2);
+            
+            // Dibujar ejes
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            // Eje X
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            // Eje Y
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+            
+            // Etiquetas de ejes
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.fillText('X', canvas.width - 20, centerY - 10);
+            ctx.fillText('Y', centerX + 10, 15);
+            
+            // Dibujar vector original (azul)
+            const endX = centerX + fx * scale;
+            const endY = centerY - fy * scale; // Invertir Y para coordenadas de canvas
+            
+            ctx.strokeStyle = '#007bff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            
+            // Flecha del vector original
+            drawArrow(ctx, centerX, centerY, endX, endY, '#007bff');
+            
+            // Dibujar componente X (rojo)
+            ctx.strokeStyle = '#dc3545';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX + fx * scale, centerY);
+            ctx.stroke();
+            drawArrow(ctx, centerX, centerY, centerX + fx * scale, centerY, '#dc3545');
+            
+            // Dibujar componente Y (verde)
+            ctx.strokeStyle = '#28a745';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(centerX, centerY - fy * scale);
+            ctx.stroke();
+            drawArrow(ctx, centerX, centerY, centerX, centerY - fy * scale, '#28a745');
+            
+            // Líneas punteadas para formar el rectángulo
+            ctx.strokeStyle = '#999';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(centerX + fx * scale, centerY);
+            ctx.lineTo(endX, endY);
+            ctx.moveTo(centerX, centerY - fy * scale);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Etiquetas
+            ctx.fillStyle = '#007bff';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText(`F = ${magnitude.toFixed(1)}N`, endX + 5, endY - 5);
+            
+            ctx.fillStyle = '#dc3545';
+            ctx.fillText(`Fx = ${fx.toFixed(1)}N`, centerX + fx * scale / 2 - 20, centerY + 15);
+            
+            ctx.fillStyle = '#28a745';
+            ctx.fillText(`Fy = ${fy.toFixed(1)}N`, centerX + 10, centerY - fy * scale / 2);
+        }
+        
+        function drawArrow(ctx, fromX, fromY, toX, toY, color) {
+            const headLength = 10;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2;
+            
+            // Punta de la flecha
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), toY - headLength * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), toY - headLength * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+        function checkEquilibrium() {
+            // Obtener valores de las fuerzas
+            const forces = [];
+            
+            for (let i = 1; i <= 3; i++) {
+                const mag = parseFloat(document.getElementById(`f${i}mag`).value);
+                const ang = parseFloat(document.getElementById(`f${i}ang`).value);
+                
+                if (!isNaN(mag) && !isNaN(ang) && mag > 0) {
+                    const angleRad = ang * Math.PI / 180;
+                    forces.push({
+                        magnitude: mag,
+                        angle: ang,
+                        fx: mag * Math.cos(angleRad),
+                        fy: mag * Math.sin(angleRad)
+                    });
+                }
+            }
+            
+            if (forces.length < 2) {
+                alert('Ingresa al menos 2 fuerzas para verificar el equilibrio');
+                return;
+            }
+            
+            // Calcular suma de componentes
+            let sumFx = 0;
+            let sumFy = 0;
+            
+            forces.forEach(force => {
+                sumFx += force.fx;
+                sumFy += force.fy;
+            });
+            
+            // Calcular fuerza resultante
+            const resultantMag = Math.sqrt(sumFx * sumFx + sumFy * sumFy);
+            const resultantAngle = Math.atan2(sumFy, sumFx) * 180 / Math.PI;
+            
+            // Mostrar resultados
+            const resultDiv = document.getElementById('equilibriumResult');
+            const textDiv = document.getElementById('equilibriumText');
+            const forceDiv = document.getElementById('equilibriumForce');
+            
+            resultDiv.style.display = 'block';
+            
+            if (Math.abs(resultantMag) < 0.1) {
+                resultDiv.className = 'equilibrium-result';
+                textDiv.innerHTML = `
+                    <strong>✅ ¡SISTEMA EN EQUILIBRIO!</strong><br>
+                    ΣFx = ${sumFx.toFixed(2)} N ≈ 0<br>
+                    ΣFy = ${sumFy.toFixed(2)} N ≈ 0<br>
+                    Fuerza resultante ≈ 0 N
+                `;
+                forceDiv.innerHTML = '';
+            } else {
+                resultDiv.className = 'equilibrium-result not-equilibrium';
+                textDiv.innerHTML = `
+                    <strong>❌ SISTEMA NO EN EQUILIBRIO</strong><br>
+                    ΣFx = ${sumFx.toFixed(2)} N<br>
+                    ΣFy = ${sumFy.toFixed(2)} N<br>
+                    Fuerza resultante = ${resultantMag.toFixed(2)} N
+                `;
+                
+                // Calcular fuerza equilibrante
+                const equilibrantMag = resultantMag;
+                const equilibrantAngle = (resultantAngle + 180) % 360;
+                
+                forceDiv.innerHTML = `
+                    <strong>🔧 Para lograr equilibrio, agrega:</strong><br>
+                    Fuerza equilibrante: ${equilibrantMag.toFixed(2)} N a ${equilibrantAngle.toFixed(1)}°<br>
+                    <small>(Esta fuerza cancelará exactamente la resultante)</small>
+                `;
+            }
+        }
+        
+        // Ejemplo inicial
+        document.getElementById('magnitude').value = '100';
+        document.getElementById('angle').value = '30';
+        autoCalculate();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'980fdcadc7a0ca02',t:'MTc1ODE4ODIxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
